@@ -12,6 +12,8 @@ export type Env = {
   SESSION_SECRET: string;
   /** Where the website runs. Several addresses can be separated by commas. */
   FRONTEND_ORIGIN: string;
+  /** Optional. An address that rebuilds the website after its text is edited. */
+  DEPLOY_HOOK_URL?: string;
 };
 
 const REQUIRED = ["DATABASE_URL", "ADMIN_EMAIL", "ADMIN_PASSWORD_HASH", "SESSION_SECRET", "FRONTEND_ORIGIN"] as const;

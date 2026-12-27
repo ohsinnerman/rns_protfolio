@@ -75,3 +75,9 @@ Plain words, short sentences, active voice. Say what happens: "Book a demo" lead
 Direction and checks follow [taste-skill](https://github.com/Leonxlnx/taste-skill). The format of this file follows [awesome-design-md](https://github.com/VoltAgent/awesome-design-md). From its Figma entry it borrows one relationship: a quiet frame, broken by whole sections of flat colour.
 
 Fonts are open source (SIL Open Font License), from [Fontsource](https://fontsource.org).
+
+## Admin page
+
+- Demo opens first and is safe to share on a call: no edit buttons, no requests, no client details. Keep it that way.
+- Everything that changes something lives under Websites.
+- Lists are put in order with up and down buttons, not by dragging, so it works with a thumb.

@@ -5,6 +5,7 @@ import { secureHeaders } from "hono/secure-headers";
 import type { Client } from "@libsql/client/web";
 import { Invalid, phone, slug, text, webAddress } from "./checks.js";
 import type { Env } from "./config.js";
+import { cleanContent, forVisitors, picturesIn, type Content } from "./content.js";
 import { allow, prepare } from "./db.js";
 import { checkPassword, fingerprint } from "./password.js";
 
@@ -79,6 +80,18 @@ export function createApp(env: Env, db: Client) {
     return c.json({ ok: true }, 201);
   });
 
+  const savedContent = async (): Promise<Content | null> => {
+    const row = (await db.execute(`SELECT value FROM content WHERE key = 'site'`)).rows[0];
+    return row ? (JSON.parse(String(row.value)) as Content) : null;
+  };
+
+  // The website text. Null until the admin changes something, and then the frontend's own text is used.
+  app.get("/content", async (c) => {
+    const content = await savedContent();
+    c.header("Cache-Control", "no-cache");
+    return c.json({ content: content && forVisitors(content) });
+  });
+
   // Screenshots are plain <img> files, so they carry no login. Their addresses are random and listed only in the admin page.
   app.get("/images/:id", async (c) => {
     const found = await db.execute({ sql: `SELECT type, data FROM images WHERE id = ?`, args: [c.req.param("id")] });
@@ -112,7 +125,7 @@ export function createApp(env: Env, db: Client) {
 
   admin.get("/portfolio", async (c) => {
     const [domains, sites] = await db.batch(
-      [`SELECT id, name FROM domains ORDER BY position, name`, `SELECT id, domain_id AS domain, name, url, note, image_id AS image, sample FROM sites ORDER BY sample IS NOT NULL, created_at DESC`],
+      [`SELECT id, name FROM domains ORDER BY position, name`, `SELECT id, domain_id AS domain, name, url, note, image_id AS image, sample FROM sites ORDER BY position, sample IS NOT NULL, created_at DESC`],
       "read",
     );
     return c.json({ domains: domains!.rows, sites: sites!.rows });
@@ -133,7 +146,32 @@ export function createApp(env: Env, db: Client) {
     await db.execute({ sql: `INSERT INTO domains SELECT ?, ?, COALESCE(MAX(position), 0) + 1 FROM domains`, args: [key, name] });
     return key;
   };
-  const dropImage = (image: unknown) => (image ? db.execute({ sql: `DELETE FROM images WHERE id = ? AND id NOT IN (SELECT image_id FROM sites WHERE image_id IS NOT NULL)`, args: [String(image)] }) : null);
+  const dropImage = (image: unknown) => (image ? db.execute({ sql: `DELETE FROM images WHERE id = ? AND id NOT IN (SELECT image_id FROM sites WHERE image_id IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM content WHERE instr(value, images.id))`, args: [String(image)] }) : null);
+
+  /** Saves the order of the types, or of the websites inside a type: the ids, first to last. */
+  admin.put("/order", async (c) => {
+    const b = await body(c);
+    const ids = (value: unknown) => (Array.isArray(value) ? value.filter((v): v is string => typeof v === "string").slice(0, 500) : []);
+    const steps = [
+      ...ids(b.domains).map((key, i) => ({ sql: `UPDATE domains SET position = ? WHERE id = ?`, args: [i + 1, key] })),
+      ...ids(b.sites).map((key, i) => ({ sql: `UPDATE sites SET position = ? WHERE id = ?`, args: [i + 1, key] })),
+    ];
+    if (steps.length) await db.batch(steps, "write");
+    return c.json({ ok: true });
+  });
+
+  admin.get("/content", async (c) => c.json({ content: await savedContent() }));
+
+  admin.put("/content", async (c) => {
+    const before = await savedContent(), content = cleanContent((await body(c)).content);
+    await db.execute({ sql: `INSERT INTO content VALUES ('site', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`, args: [JSON.stringify(content), now()] });
+    const kept = new Set(picturesIn(content));
+    for (const old of picturesIn(before)) if (!kept.has(old)) await dropImage(old);
+    // optional: have Vercel or Cloudflare rebuild the website, so the new text is in the page from the first moment
+    let rebuilding = false;
+    if (env.DEPLOY_HOOK_URL) rebuilding = await fetch(env.DEPLOY_HOOK_URL, { method: "POST", signal: AbortSignal.timeout(5000) }).then((r) => r.ok, () => false);
+    return c.json({ content, rebuilding });
+  });
 
   admin.post("/sites", async (c) => {
     const b = await body(c);

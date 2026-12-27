@@ -44,6 +44,10 @@
   .sample-chips { margin-top: 10px; font-size: 13px; }
 }
 
+/* a screenshot in the same frame */
+.sample.shot { background: #ffffff; }
+.sample.shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
 /* a 960px sample scaled to the card: the angle trick turns two lengths into a plain number */
 .sample-thumb { container-type: inline-size; width: 100%; aspect-ratio: 1.62; overflow: hidden; }
 .sample-thumb > .sample { width: 960px; transform-origin: 0 0; transform: scale(tan(atan2(100cqw, 960px))); }

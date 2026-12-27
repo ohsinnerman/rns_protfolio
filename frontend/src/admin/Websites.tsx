@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "preact/hooks";
+import { Arrange } from "./Arrange";
 import { Preview } from "./Preview";
 import { Present } from "./Present";
 import { SiteForm } from "./SiteForm";
@@ -6,7 +7,7 @@ import type { Call, Domain, Portfolio, Site } from "./types";
 
 type Editing = { site?: Site; domain?: string } | null;
 
-function DomainTitle({ domain, count, call, reload }: { domain: Domain; count: number; call: Call; reload: () => Promise<void> }) {
+function DomainTitle({ domain, count, call, reload, onArrange }: { domain: Domain; count: number; call: Call; reload: () => Promise<void>; onArrange: () => void }) {
   const [editing, setEditing] = useState(false);
   const [problem, setProblem] = useState("");
   const input = useRef<HTMLInputElement>(null);
@@ -16,7 +17,7 @@ function DomainTitle({ domain, count, call, reload }: { domain: Domain; count: n
   };
 
   if (!editing)
-    return <div class="domain-title"><h2>{domain.name}</h2><span class="soft">{count === 1 ? "1 website" : `${count} websites`}</span><button type="button" class="text-button" onClick={() => setEditing(true)}>Rename</button></div>;
+    return <div class="domain-title"><h2>{domain.name}</h2><span class="soft">{count === 1 ? "1 website" : `${count} websites`}</span><span class="domain-actions">{count > 1 && <button type="button" class="text-button" onClick={onArrange}>Arrange</button>}<button type="button" class="text-button" onClick={() => setEditing(true)}>Rename</button></span></div>;
   return (
     <form class="domain-title" onSubmit={(e) => { e.preventDefault(); void run(() => call(`/domains/${domain.id}`, { method: "PATCH", body: { name: input.current!.value } })); }}>
       <input ref={input} aria-label="Name of this type" defaultValue={domain.name} maxLength={40} autofocus />
@@ -28,8 +29,12 @@ function DomainTitle({ domain, count, call, reload }: { domain: Domain; count: n
   );
 }
 
-/** The first tab: every website, grouped by type of business. */
-export function Websites({ data, call, reload }: { data: Portfolio; call: Call; reload: () => Promise<void> }) {
+type Props = { data: Portfolio; call: Call; reload: () => Promise<void>; fresh: number; unsaved: boolean; onRequests: () => void; onEdit: () => void };
+
+/** The second tab, for making changes: every website grouped by type, plus the way to Requests and the website's own text. */
+export function Websites({ data, call, reload, fresh, unsaved, onRequests, onEdit }: Props) {
+  // "types", or the id of the type whose websites are being arranged
+  const [arranging, setArranging] = useState("");
   const [only, setOnly] = useState("");
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<Editing>(null);
@@ -50,7 +55,11 @@ export function Websites({ data, call, reload }: { data: Portfolio; call: Call; 
     <>
       <div class="admin-head">
         <h1>All websites</h1>
-        <div class="actions"><button type="button" class="button" onClick={() => setEditing({ domain: only })}>Add a website</button><button type="button" class="button quiet" disabled={!inOrder.length} onClick={() => setShowing(inOrder[0]!.id)}>Present</button></div>
+        <div class="actions">
+          <button type="button" class="button" onClick={() => setEditing({ domain: only })}>Add a website</button><button type="button" class="button quiet" onClick={onRequests}>Requests{fresh > 0 && <span class="count">{fresh} new</span>}</button>
+          <button type="button" class="button quiet" onClick={onEdit}>Edit our website{unsaved && <span class="count">Not saved</span>}</button>
+          <button type="button" class="button quiet" onClick={() => setArranging("types")}>Arrange types</button>
+        </div>
         {placeholders > 0 && <p class="soft">{placeholders === 1 ? "1 is a placeholder" : `${placeholders} are placeholders`}, with made-up names. Edit one and add a real link to replace it.</p>}
       </div>
 
@@ -64,7 +73,7 @@ export function Websites({ data, call, reload }: { data: Portfolio; call: Call; 
 
       {groups.map(({ domain, sites }) => (
         <section class="domain" key={domain.id} aria-label={domain.name}>
-          <DomainTitle domain={domain} count={sites.length} call={call} reload={reload} />
+          <DomainTitle domain={domain} count={data.sites.filter((s) => s.domain === domain.id).length} call={call} reload={reload} onArrange={() => setArranging(domain.id)} />
           <div class="cards">
             {sites.map((site) => (
               <article class="card" key={site.id}>
@@ -87,6 +96,10 @@ export function Websites({ data, call, reload }: { data: Portfolio; call: Call; 
       ))}
       {!groups.length && <p class="admin-note">No website matches that.</p>}
 
+      {arranging && (
+        <Arrange title={arranging === "types" ? "Arrange types" : `Arrange ${data.domains.find((d) => d.id === arranging)?.name}`} kind={arranging === "types" ? "domains" : "sites"}
+          list={arranging === "types" ? data.domains : data.sites.filter((s) => s.domain === arranging)} call={call} onClose={() => setArranging("")} onSaved={async () => { await reload(); setArranging(""); }} />
+      )}
       {editing && <SiteForm site={editing.site} startIn={editing.domain} domains={data.domains} call={call} onClose={() => setEditing(null)} onSaved={async () => { await reload(); setEditing(null); }} />}
       {showing && <Present sites={inOrder} domains={data.domains} start={showing} onClose={() => setShowing(null)} />}
     </>

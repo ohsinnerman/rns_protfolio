@@ -1,10 +1,9 @@
 import { useState } from "preact/hooks";
+import { callLink, whatsappLink } from "../lib/phone";
 import type { Call, Enquiry, Status } from "./types";
 
 const STATUSES: [Status, string][] = [["new", "New"], ["called", "Called"], ["done", "Done"]];
 const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-/** wa.me needs the country code. A plain 10-digit number is taken as Indian. */
-const whatsapp = (phone: string) => { const digits = phone.replace(/\D/g, "").replace(/^0+/, ""); return `https://wa.me/${digits.length === 10 ? `91${digits}` : digits}`; };
 
 function Request({ item, call, onSaved, onRemoved }: { item: Enquiry; call: Call; onSaved: (status: Status) => void; onRemoved: () => void }) {
   const [sure, setSure] = useState(false);
@@ -26,8 +25,8 @@ function Request({ item, call, onSaved, onRemoved }: { item: Enquiry; call: Call
         {item.message && <p class="message">{item.message}</p>}
       </div>
       <div class="request-actions">
-        <a class="button small" href={whatsapp(item.phone)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
-        <a class="chip" href={`tel:${item.phone.replace(/[^\d+]/g, "")}`}>Call {item.phone}</a>
+        <a class="button small" href={whatsappLink(item.phone)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a class="chip" href={callLink(item.phone)}>Call {item.phone}</a>
         <div class="switch three" role="group" aria-label={`Status of ${item.name}`}>
           {STATUSES.map(([status, label]) => <button type="button" key={status} aria-pressed={item.status === status} onClick={() => void run(() => call(`/enquiries/${item.id}`, { method: "PATCH", body: { status } }), () => onSaved(status))}>{label}</button>)}
         </div>
@@ -38,11 +37,11 @@ function Request({ item, call, onSaved, onRemoved }: { item: Enquiry; call: Call
   );
 }
 
-/** The second tab: demo bookings and questions, newest first. */
-export function Requests({ list, call, onChange }: { list: Enquiry[]; call: Call; onChange: (list: Enquiry[]) => void }) {
+/** Opened from the Websites tab: demo bookings and questions, newest first. */
+export function Requests({ list, call, onChange, onBack }: { list: Enquiry[]; call: Call; onChange: (list: Enquiry[]) => void; onBack: () => void }) {
   return (
     <>
-      <div class="admin-head"><h1>Requests</h1></div>
+      <div class="admin-head"><h1>Requests</h1><button type="button" class="button quiet" onClick={onBack}>Back to websites</button></div>
       {list.length ? list.map((item) => (
         <Request key={item.id} item={item} call={call}
           onSaved={(status) => onChange(list.map((e) => (e.id === item.id ? { ...e, status } : e)))}

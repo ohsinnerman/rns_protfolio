@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { InputHTMLAttributes } from "preact";
 import { useSearch } from "wouter-preact";
+import { useContent } from "../content/Content";
 import { api, ApiError } from "../lib/api";
-import { FIELDS, NEEDS, nextDays, TIMES } from "../lib/options";
+import { nextDays } from "../lib/options";
 import { tellTiles } from "../tiles/stage";
 
 type Kind = "demo" | "question";
@@ -35,6 +36,7 @@ function Field({ name, label, error, ...rest }: { name: string; label: string; e
 }
 
 export function Book() {
+  const { booking } = useContent();
   const form = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLDivElement>(null);
   const search = useSearch();
@@ -116,10 +118,10 @@ export function Book() {
             <Field name="phone" label="WhatsApp number" type="tel" inputMode="tel" autocomplete="tel" placeholder="+91" error={errors.phone} />
             {demo && (
               <>
-                <fieldset><legend>What do you do?</legend><Choices name="field" options={FIELDS} error={errors.field} /></fieldset>
-                <fieldset><legend>What do you need? Choose any</legend><Choices name="needs" options={NEEDS} type="checkbox" /></fieldset>
+                <fieldset><legend>What do you do?</legend><Choices name="field" options={booking.fields} error={errors.field} /></fieldset>
+                <fieldset><legend>What do you need? Choose any</legend><Choices name="needs" options={booking.needs} type="checkbox" /></fieldset>
                 <fieldset class="days"><legend>Day</legend><Choices name="day" options={days} error={errors.day} /></fieldset>
-                <fieldset><legend>Time, India</legend><Choices name="time" options={TIMES} error={errors.time} /></fieldset>
+                <fieldset><legend>Time, India</legend><Choices name="time" options={booking.times} error={errors.time} /></fieldset>
               </>
             )}
             <div class="field">

@@ -17,13 +17,26 @@ const TABLES = [
   `CREATE TABLE IF NOT EXISTS attempts (who TEXT NOT NULL, at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS attempts_by_who ON attempts(who, at)`,
   `CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS content (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)`,
 ];
+
+/** Changes to tables that already hold data. Each runs once, in order. Only ever add to the end. */
+const CHANGES = [`ALTER TABLE sites ADD COLUMN position INTEGER NOT NULL DEFAULT 0`];
+
+async function upgrade(db: Client, done: number): Promise<void> {
+  for (let i = done; i < CHANGES.length; i++) {
+    // two servers can start at the same moment; the second finds the column already there
+    await db.execute(CHANGES[i]!).catch((error: unknown) => { if (!/duplicate column/i.test(String(error))) throw error; });
+    await db.execute({ sql: `INSERT INTO meta VALUES ('changes', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, args: [String(i + 1)] });
+  }
+}
 
 /** Creates the tables on first use, and fills in the placeholders once, so removing them later sticks. */
 export async function prepare(db: Client): Promise<void> {
   await db.batch(TABLES, "write");
-  const seeded = await db.execute(`SELECT 1 FROM meta WHERE key = 'seeded'`);
-  if (seeded.rows.length) return;
+  const meta = new Map((await db.execute(`SELECT key, value FROM meta`)).rows.map((row) => [row.key, row.value]));
+  await upgrade(db, Number(meta.get("changes") ?? 0));
+  if (meta.has("seeded")) return;
   const now = new Date().toISOString();
   await db.batch(
     [

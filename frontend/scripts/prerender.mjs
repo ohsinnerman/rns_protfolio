@@ -1,9 +1,26 @@
 // Writes each public page as ready HTML, so the words show before any code runs and search engines can read them.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { loadEnv } from "vite";
 import { PAGES, render } from "../.prerender/entry-server.js";
 
 const template = readFileSync("dist/index.html", "utf8");
 const manifest = JSON.parse(readFileSync("dist/.vite/manifest.json", "utf8"));
+// put the text saved in the admin page straight into the HTML. Without a backend, the starting text is used.
+const backend = loadEnv("production", process.cwd(), "VITE_").VITE_API_URL?.replace(/\/$/, "");
+let content = null;
+if (backend) {
+  try {
+    const response = await fetch(`${backend}/api/content`, { signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) throw new Error(`it answered ${response.status}`);
+    content = (await response.json()).content;
+    console.log(content ? "Using the text saved in the admin page." : "Nothing saved in the admin page yet, so using the starting text.");
+  } catch (error) {
+    console.warn(`Could not read the saved text (${error.message}). Using the starting text; the page fetches the saved text when it opens.`);
+  }
+}
+// "<" is written as a code, so no text can close the tag early
+const baked = `<script id="content" type="application/json">${JSON.stringify(content).replaceAll("<", "\\u003c")}</script>`;
+
 const text = (value) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
 
 // load the two main fonts and the page's own code straight away
@@ -39,10 +56,10 @@ for (const [path, { title, description }] of Object.entries(PAGES)) {
     <meta property="og:description" content="${text(description)}" />
     <meta property="og:type" content="website" />${preview(path)}
     ${early}`;
-  write(path, template.replace("<!--head-->", () => head).replace("<!--app-->", () => render(path)));
+  write(path, template.replace("<!--head-->", () => head).replace("<!--app-->", () => render(path, content)).replace("</body>", () => `  ${baked}\n  </body>`));
 }
 write("/admin", template.replace("<!--head-->", '<title>Admin</title>\n    <meta name="robots" content="noindex" />'));
-write("/404", template.replace("<!--head-->", () => `<title>Page not found</title>\n    ${early}`).replace("<!--app-->", () => render("/404")));
+write("/404", template.replace("<!--head-->", () => `<title>Page not found</title>\n    ${early}`).replace("<!--app-->", () => render("/404", content)).replace("</body>", () => `  ${baked}\n  </body>`));
 
 rmSync("dist/.vite", { recursive: true });
 rmSync(".prerender", { recursive: true });

@@ -31,7 +31,7 @@ export function Present({ sites, domains, start, onClose }: { sites: Site[]; dom
       <div class="caption">
         <div>
           <h2>{site.name}</h2>
-          <p class="soft">{domains.find((d) => d.id === site.domain)?.name}{site.note && `. ${site.note}`}</p>
+          <p class="soft">{domains.find((d) => d.id === site.domain)?.name}{site.sample && ". Sample"}{site.note && `. ${site.note}`}</p>
           {showLive && <p class="soft small">Blank? Some websites do not allow this. Use Open website.</p>}
         </div>
         <div class="chips">

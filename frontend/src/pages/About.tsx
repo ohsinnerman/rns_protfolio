@@ -1,11 +1,13 @@
 import { Closing } from "../components/Closing";
-import { BRAND, COMPANY } from "../lib/brand";
+import { useContent } from "../content/Content";
+import { COMPANY } from "../lib/brand";
 
 export function About() {
+  const { about } = useContent();
   return (
     <>
       <section class="hero low" data-pose="name" data-turn>
-        <div class="inner"><h1>We care about every pixel</h1><p>We are {BRAND}, a small team from Karnataka, India. We design and build websites for businesses of every kind.</p></div>
+        <div class="inner"><h1>{about.title}</h1><p>{about.text}</p></div>
       </section>
 
       <section class="solid pad">

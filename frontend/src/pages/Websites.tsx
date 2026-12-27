@@ -1,19 +1,12 @@
 import { useEffect } from "preact/hooks";
 import { Closing } from "../components/Closing";
+import { useContent } from "../content/Content";
 import { FEATURED } from "../samples/data";
 import { Sample } from "../samples/Sample";
 import { tellTiles } from "../tiles/stage";
 
-const INCLUDED = [
-  ["A design of its own", "Colours, type and pictures chosen for your business."],
-  ["A phone version that works", "Most visitors will open it there first."],
-  ["A way to reach you", "An enquiry form, a call button and WhatsApp."],
-  ["Your own domain", "We connect it and take care of the hosting."],
-  ["A basic search setup", "So Google can read your pages and show them."],
-  ["Changes after launch", "New photos, new prices, a new page when you need one."],
-] as const;
-
 export function Websites() {
+  const { included } = useContent();
   useEffect(() => () => tellTiles({ selected: 0 }), []);
   return (
     <>
@@ -44,7 +37,7 @@ export function Websites() {
       <section class="solid flood pad">
         <div class="inner included">
           <h2>Every website comes with</h2>
-          <dl>{INCLUDED.map(([title, line]) => <div key={title}><dt>{title}</dt><dd>{line}</dd></div>)}</dl>
+          <dl>{included.map(({ title, text }) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
         </div>
       </section>
 

@@ -121,6 +121,66 @@ test("a placeholder turns real once it has a link", async () => {
   assert.equal((await find()).sample, null);
 });
 
+test("types and websites keep the order they are given", async () => {
+  const get = async () => read(await asAdmin("GET", "/admin/portfolio"));
+  const ids = (await get()).domains.map((d: any) => d.id).reverse();
+  assert.equal((await asAdmin("PUT", "/admin/order", { domains: ids })).status, 200);
+  assert.deepEqual((await get()).domains.map((d: any) => d.id), ids);
+  const [first, second] = (await get()).sites.map((s: any) => s.id);
+  await asAdmin("PUT", "/admin/order", { sites: [second, first] });
+  const after = (await get()).sites.map((s: any) => s.id);
+  assert.ok(after.indexOf(second) < after.indexOf(first));
+});
+
+const item = (more: object = {}) => ({ id: "travel", label: "Travel", show: "drawing", drawing: "travel", name: "A", heading: "Hello", colors: { page: "#112233", ink: "red" }, ...more });
+const content = (items: object[], more: object = {}) => ({ content: { hero: { title: "New heading", text: "" }, try: { title: "Try", text: "", items }, ...more } });
+
+test("website text: visitors see it once saved, without the hidden websites", async () => {
+  assert.equal((await read(await call("GET", "/content"))).content, null);
+  assert.equal((await call("PUT", "/admin/content", content([item()]))).status, 401);
+  assert.equal((await asAdmin("PUT", "/admin/content", content([item({ unknown: "dropped" }), item({ id: "b", label: "Secret", hidden: true })]))).status, 200);
+  const seen = (await read(await call("GET", "/content"))).content;
+  assert.equal(seen.hero.title, "New heading");
+  assert.deepEqual(seen.try.items.map((i: any) => i.label), ["Travel"]);
+  assert.equal(seen.try.items[0].unknown, undefined);
+  assert.deepEqual(seen.try.items[0].colors, { page: "#112233", ink: "#111111", button: "#111111", buttonInk: "#ffffff" });
+  assert.equal((await read(await asAdmin("GET", "/admin/content"))).content.try.items.length, 2);
+});
+
+test("website text: mistakes are named", async () => {
+  const wrong = async (body: object) => { const r = await asAdmin("PUT", "/admin/content", body); assert.equal(r.status, 400); return (await read(r)).error; };
+  assert.match(await wrong(content([])), /at least one/);
+  assert.match(await wrong(content([item({ label: "" })])), /button name/);
+  assert.match(await wrong(content([item({ show: "picture" })])), /screenshot for Travel/);
+  assert.match(await wrong(content([item({ heading: "x".repeat(71) })])), /under 70/);
+});
+
+test("a picture shared by the portfolio and the website stays until neither uses it", async () => {
+  const upload = await app.request("/api/admin/images", { method: "POST", headers: { "Content-Type": "image/webp", Authorization: `Bearer ${token}` }, body: new Uint8Array([9]) });
+  const image = (await read(upload)).id, there = async () => (await app.request(`/api/images/${image}`)).status;
+  const site = (await read(await asAdmin("POST", "/admin/sites", { name: "Shared", domain: "travel", image }))).id;
+  await asAdmin("PUT", "/admin/content", content([item({ show: "picture", image })]));
+  await asAdmin("DELETE", `/admin/sites/${site}`);
+  assert.equal(await there(), 200);
+  await asAdmin("PUT", "/admin/content", content([item()]));
+  assert.equal(await there(), 404);
+});
+
+test("a database from before ordering keeps its websites", async () => {
+  const db = createClient({ url: "file:/tmp/rns-old.db" });
+  await db.executeMultiple(`DROP TABLE IF EXISTS sites; DROP TABLE IF EXISTS domains; DROP TABLE IF EXISTS meta; DROP TABLE IF EXISTS content;
+    CREATE TABLE domains (id TEXT PRIMARY KEY, name TEXT NOT NULL, position INTEGER NOT NULL);
+    CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    CREATE TABLE sites (id TEXT PRIMARY KEY, domain_id TEXT NOT NULL REFERENCES domains(id), name TEXT NOT NULL, url TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', image_id TEXT, sample TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+    INSERT INTO domains VALUES ('gyms', 'Gyms', 0); INSERT INTO meta VALUES ('seeded', 'x'); INSERT INTO sites (id, domain_id, name, created_at, updated_at) VALUES ('mine', 'gyms', 'My real one', 'x', 'x');`);
+  for (let start = 0; start < 2; start++) {
+    const old = createApp(env, db as any), login = await old.request("/api/login", { method: "POST", headers: { "Content-Type": "application/json", "x-real-ip": "10.1.1.1" }, body: JSON.stringify({ email: "admin@example.com", password: PASSWORD }) });
+    const data = await read(await old.request("/api/admin/portfolio", { headers: { Authorization: `Bearer ${(await read(login)).token}` } }));
+    assert.deepEqual(data.sites.map((s: any) => s.name), ["My real one"]);
+    assert.equal(data.domains.length, 1);
+  }
+});
+
 test("only web links are accepted", async () => {
   for (const url of ["javascript:alert(1)", "data:text/html,hi", "ftp://a.example", "nonsense"]) assert.equal((await asAdmin("POST", "/admin/sites", { name: "x", domain: "travel", url })).status, 400, url);
 });
