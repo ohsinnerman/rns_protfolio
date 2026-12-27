@@ -62,7 +62,7 @@ A website is a pile of pixels that someone put in the right place. The tiles sho
 
 - Styles are written for a 390px screen, and wider screens add to them.
 - Everything you tap is at least 46px high. Form text is 17px, so iPhones do not zoom in.
-- Words are in the HTML, so they show before any code runs. The tiles load after that.
+- Words are in the HTML, so they show before any code runs. The tiles load after that. 
 - The tiles run at 30 frames a second when they move slowly, lower their sharpness if a phone struggles, and stop when hidden.
 - With "reduce motion" on, nothing moves. Without WebGL 2, a plain grid takes the tiles' place.
 
