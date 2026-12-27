@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
 import { createClient } from "@libsql/client";
-import { createApp } from "../src/app.js";
+import { createApp } from "../src/routes.js";
 import { readEnv, type Env } from "../src/config.js";
 import { DOMAINS, PLACEHOLDERS } from "../src/placeholders.js";
 import { checkPassword, hashPassword } from "../src/password.js";

@@ -1,7 +1,7 @@
 /** Runs the API on your own computer, with the database in one local file. */
 import { serve } from "@hono/node-server";
 import { createClient } from "@libsql/client";
-import { createApp } from "./app.js";
+import { createApp } from "./routes.js";
 import { readEnv } from "./config.js";
 
 const env = readEnv(process.env);

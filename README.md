@@ -53,10 +53,10 @@ Settings, on either host:
 | `SESSION_SECRET` | from `npm run setup` |
 | `FRONTEND_ORIGIN` | the website's address, such as `https://example.com` |
 
-- **Vercel:** new project from this repo, with Root Directory `backend`. Choose "Other" as the framework.
+- **Vercel:** new project from this repo, with Root Directory `backend`. Vercel sees that it uses Hono; leave the build and output settings empty. The entry file is `src/index.ts`.
 - **Cloudflare:** in `backend/`, run `npx wrangler secret put NAME` for each setting, then `npm run deploy:cloudflare`.
 
-Open `https://<backend>/api/health`. It should say `{"ok":true}`.
+Open `https://<backend>/api/health`. It should say `{"ok":true}`. If a setting is missing, it names the one to add. On Vercel, redeploy after changing a setting.
 
 ### 3. Frontend
 
@@ -89,7 +89,7 @@ Real websites are added from the admin page, not in code.
 | `POST /api/login` | anyone | returns a login that lasts 12 hours |
 | `/api/admin/portfolio`, `/sites`, `/domains`, `/images`, `/enquiries` | admin | everything in the admin page |
 
-**Sending enquiries to the CRM later:** every enquiry is saved in one place, the `POST /enquiries` handler in `backend/src/app.ts`. Send it on to the CRM from there, after it is saved.
+**Sending enquiries to the CRM later:** every enquiry is saved in one place, the `POST /enquiries` handler in `backend/src/routes.ts`. Send it on to the CRM from there, after it is saved.
 
 ## Safety
 
