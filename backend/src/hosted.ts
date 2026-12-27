@@ -9,6 +9,7 @@ export async function answer(request: Request, settings: Record<string, string |
   try {
     if (!app) {
       const env = readEnv(settings);
+      if (env.DATABASE_URL.startsWith("file:")) throw new Error("DATABASE_URL is a local file, which only works on your own computer. Use the libsql:// address from Turso.");
       app = createApp(env, createClient({ url: env.DATABASE_URL, authToken: env.DATABASE_AUTH_TOKEN }));
     }
   } catch (error) {

@@ -38,7 +38,7 @@ The database is one local file, `backend/local.db`. It starts with ten placehold
 
 ### 1. Database
 
-Vercel and Cloudflare do not keep files, so use a [Turso](https://turso.tech) database. Create one and copy its address (`libsql://...`) and token. The tables and placeholders are made on first use.
+Vercel and Cloudflare do not keep files, so use a [Turso](https://turso.tech) database. On Vercel, connect Turso from the Storage tab of the backend project: it adds its own settings and you can skip `DATABASE_URL` and `DATABASE_AUTH_TOKEN` below. Elsewhere, create a database and copy its address (`libsql://...`) and token. The tables and placeholders are made on first use.
 
 ### 2. Backend
 

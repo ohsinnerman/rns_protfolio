@@ -16,7 +16,9 @@ export type Env = {
 
 const REQUIRED = ["DATABASE_URL", "ADMIN_EMAIL", "ADMIN_PASSWORD_HASH", "SESSION_SECRET", "FRONTEND_ORIGIN"] as const;
 
-export function readEnv(source: Record<string, string | undefined>): Env {
+/** Reads and checks the settings. Turso's own names, which Vercel adds when you connect it, win over DATABASE_URL. */
+export function readEnv(given: Record<string, string | undefined>): Env {
+  const source = given.TURSO_DATABASE_URL ? { ...given, DATABASE_URL: given.TURSO_DATABASE_URL, DATABASE_AUTH_TOKEN: given.TURSO_AUTH_TOKEN } : given;
   const missing = REQUIRED.filter((name) => !source[name]);
   if (missing.length) throw new Error(`Missing settings: ${missing.join(", ")}. See backend/.env.example.`);
   if (source.SESSION_SECRET!.length < 32) throw new Error("SESSION_SECRET must have at least 32 characters.");

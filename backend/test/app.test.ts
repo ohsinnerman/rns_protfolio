@@ -29,6 +29,12 @@ test("settings: names what is missing", () => {
   assert.throws(() => readEnv({ ...env, SESSION_SECRET: "short" }), /32 characters/);
 });
 
+test("settings: a connected Turso database wins over the local file", () => {
+  const read = readEnv({ ...env, DATABASE_URL: "file:local.db", TURSO_DATABASE_URL: "libsql://real.turso.io", TURSO_AUTH_TOKEN: "token" });
+  assert.equal(read.DATABASE_URL, "libsql://real.turso.io");
+  assert.equal(read.DATABASE_AUTH_TOKEN, "token");
+});
+
 test("password: only the right one passes", async () => {
   assert.equal(await checkPassword(PASSWORD, env.ADMIN_PASSWORD_HASH), true);
   assert.equal(await checkPassword("wrong", env.ADMIN_PASSWORD_HASH), false);
