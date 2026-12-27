@@ -1,0 +1,29 @@
+{
+  "name": "rns-solutions-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "tsx watch --env-file=.env src/node.ts",
+    "start": "tsx --env-file=.env src/node.ts",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "dev:cloudflare": "wrangler dev",
+    "deploy:cloudflare": "wrangler deploy"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "hono": "^5.0.6"
+  },
+  "devDependencies": {
+    "@hono/node-server": "^2.2.0",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "rns-solutions-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir .prerender && node scripts/prerender.mjs",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/sofia-sans": "^6.0.0",
+    "@fontsource/anton": "^6.0.1",
+    "@fontsource/archivo-narrow": "^6.0.1",
+    "@fontsource/baloo-2": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "@fontsource/cormorant-garamond": "^6.0.1",
+    "@fontsource/dm-sans": "^6.0.0",
+    "@fontsource/rozha-one": "^6.0.0",
+    "@fontsource/sofia-sans-extra-condensed": "^6.0.0",
+    "@fontsource/titan-one": "^6.0.0",
+    "@fontsource/young-serif": "^6.0.1",
+    "preact": "^11.3.0",
+    "preact-render-to-string": "^6.8.4",
+    "wouter-preact": "^3.13.0"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

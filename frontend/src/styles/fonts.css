@@ -1,0 +1,14 @@
+/* Two families for the website. Files are hosted with it, so nothing loads from another company. */
+@font-face { font-family: "Sofia Sans Extra Condensed"; font-weight: 800; font-display: swap; src: url("../../node_modules/@fontsource/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sofia Sans"; font-weight: 400 700; font-display: swap; src: url("../../node_modules/@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2") format("woff2"); }
+
+/* One for each sample website. A phone downloads these only when a sample that uses them is drawn. */
+@font-face { font-family: "Young Serif"; font-weight: 400 500; font-display: swap; src: url("../../node_modules/@fontsource/young-serif/files/young-serif-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Titan One"; font-weight: 400; font-display: swap; src: url("../../node_modules/@fontsource/titan-one/files/titan-one-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Baloo 2"; font-weight: 700; font-display: swap; src: url("../../node_modules/@fontsource/baloo-2/files/baloo-2-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-weight: 400 600; font-display: swap; src: url("../../node_modules/@fontsource/dm-sans/files/dm-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 500; font-display: swap; src: url("../../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url("../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Archivo Narrow"; font-weight: 700; font-display: swap; src: url("../../node_modules/@fontsource/archivo-narrow/files/archivo-narrow-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Anton"; font-weight: 400; font-display: swap; src: url("../../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Rozha One"; font-weight: 400; font-display: swap; src: url("../../node_modules/@fontsource/rozha-one/files/rozha-one-latin-400-normal.woff2") format("woff2"); }

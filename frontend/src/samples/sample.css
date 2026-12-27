@@ -1,0 +1,49 @@
+.sample { container-type: inline-size; display: flex; flex-direction: column; width: 100%; aspect-ratio: 1.62; overflow: hidden; background: var(--page); color: var(--page-ink); font-family: "DM Sans", sans-serif; }
+.sample-bar { flex: none; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; background: #17248c; color: #cfd8ff; font-size: 14px; }
+.sample-bar i { width: 11px; height: 11px; background: #ff4a3d; }
+.sample-bar i:nth-child(2) { background: #8fb4ff; }
+.sample-bar i:nth-child(3) { background: #f4f1ff; }
+.sample-bar span { margin-left: 10px; white-space: nowrap; }
+.sample-page { position: relative; flex: 1; overflow: hidden; }
+.sample-page svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.sample-text { position: relative; padding: 3.4cqw 4.4cqw; font-size: clamp(13px, 1.7cqw, 20px); line-height: 1.4; }
+.sample-menu { display: flex; gap: 3cqw; align-items: baseline; font-size: clamp(13px, 1.55cqw, 19px); }
+.sample-menu b { margin-right: auto; font-family: var(--page-font); font-size: 1.3em; font-weight: 500; }
+.sample-text strong { display: block; max-width: 6.2em; margin: 4.6cqw 0 1.6cqw; font-family: var(--page-font); font-size: clamp(27px, 8.4cqw, 122px); font-weight: 500; line-height: 0.96; letter-spacing: -0.025em; text-wrap: balance; }
+.sample-text p { max-width: 22em; margin: 0; }
+.sample-text em { display: inline-block; margin-top: 2.2cqw; padding: 0.72em 1.25em; border-radius: 0.4em; background: var(--page-button); color: var(--page-button-ink); font-style: normal; font-weight: 600; }
+.sample-chips { display: flex; gap: 0.6em; margin-top: 2cqw; font-size: 0.92em; }
+.sample-chips span { padding: 0.3em 0.8em; border: 1.5px solid currentColor; border-radius: 0.4em; white-space: nowrap; }
+.sample-chips i { width: 2em; height: 2em; border-radius: 50%; }
+
+/* each business keeps its own habits */
+.sample-travel .sample-chips span { border-color: #fbe3bd; background: #fbe3bd; }
+.sample-food strong { max-width: 7.4em; font-size: clamp(24px, 6.7cqw, 98px); font-weight: 400; line-height: 1.02; letter-spacing: -0.01em; }
+.sample-school strong { font-weight: 700; letter-spacing: -0.035em; }
+.sample-clinic strong { letter-spacing: -0.05em; }
+:is(.sample-school, .sample-clinic, .sample-events) :is(em, .sample-chips span) { border-radius: 2em; }
+.sample-retail strong { max-width: 5.4em; font-size: clamp(30px, 8.8cqw, 128px); line-height: 0.88; }
+.sample-industry strong { max-width: 5.2em; font-size: clamp(34px, 10.6cqw, 150px); font-weight: 700; line-height: 0.84; letter-spacing: -0.015em; }
+:is(.sample-retail, .sample-industry, .sample-gym) :is(em, .sample-chips span) { border-radius: 0; }
+.sample-homes strong { max-width: 5.6em; font-weight: 700; letter-spacing: -0.035em; }
+.sample-stay strong { font-size: clamp(26px, 7.4cqw, 108px); line-height: 1.02; }
+.sample-gym strong { max-width: 4.6em; font-size: clamp(38px, 11.4cqw, 170px); font-weight: 400; line-height: 0.94; letter-spacing: -0.01em; }
+.sample-events strong { font-weight: 400; letter-spacing: -0.015em; }
+
+@container (max-width: 560px) {
+  .sample-page svg { top: auto; height: 52%; }
+  :is(.sample-travel, .sample-stay) svg { height: 100%; }
+  .sample-text { padding: 18px 18px 0; font-size: 14px; }
+  .sample-menu span { display: none; }
+  .sample-text strong { max-width: 7em; margin: 18px 0 8px; font-size: clamp(27px, 11.4cqw, 46px); }
+  .sample-industry strong { font-size: clamp(34px, 15cqw, 58px); }
+  .sample-gym strong { font-size: clamp(38px, 16cqw, 62px); }
+  .sample-retail strong { font-size: clamp(30px, 13cqw, 50px); }
+  .sample-text em { margin-top: 12px; }
+  .sample-chips { margin-top: 10px; font-size: 13px; }
+}
+
+/* a 960px sample scaled to the card: the angle trick turns two lengths into a plain number */
+.sample-thumb { container-type: inline-size; width: 100%; aspect-ratio: 1.62; overflow: hidden; }
+.sample-thumb > .sample { width: 960px; transform-origin: 0 0; transform: scale(tan(atan2(100cqw, 960px))); }

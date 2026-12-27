@@ -1,0 +1,6 @@
+name = "rns-solutions-api"
+main = "src/worker.ts"
+compatibility_date = "2026-10-01"
+
+# Add the settings from .env.example as secrets:
+#   npx wrangler secret put DATABASE_URL   (and so on for each one)

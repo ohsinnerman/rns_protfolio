@@ -1,0 +1,12 @@
+node_modules
+dist
+.prerender
+.wrangler
+.vercel
+.env
+.env.*
+!.env.example
+.dev.vars
+*.db
+*.db-*
+.DS_Store
